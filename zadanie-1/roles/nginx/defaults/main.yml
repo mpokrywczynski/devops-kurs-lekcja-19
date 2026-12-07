@@ -1,0 +1,15 @@
+---
+# Lista hostów wirtualnych: name (domena), port, root (katalog strony)
+nginx_vhosts: []
+
+# Pokazywać wersję Nginksa w nagłówkach: "on" albo "off" (w cudzysłowie)
+nginx_server_tokens: "off"
+
+# Największe ciało żądania, np. 1m, 20m
+nginx_client_max_body_size: 1m
+
+# Czas utrzymania połączenia keep-alive w sekundach
+nginx_keepalive_timeout: 65
+
+# Utworzyć prostą stronę index.html (istniejącej nie nadpisuje)
+nginx_create_index: true

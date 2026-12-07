@@ -1,0 +1,45 @@
+---
+- name: Zainstaluj Nginksa
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+
+- name: Utwórz katalogi stron
+  ansible.builtin.file:
+    path: "{{ item.root }}"
+    state: directory
+    mode: "0755"
+  loop: "{{ nginx_vhosts }}"
+
+- name: Utwórz stronę startową
+  ansible.builtin.copy:
+    content: "<h1>{{ item.name }} działa</h1>\n"
+    dest: "{{ item.root }}/index.html"
+    mode: "0644"
+    force: false
+  loop: "{{ nginx_vhosts }}"
+  when: nginx_create_index
+
+- name: Wygeneruj konfigurację hostów wirtualnych
+  ansible.builtin.template:
+    src: vhost.conf.j2
+    dest: "/etc/nginx/sites-available/{{ item.name }}.conf"
+    mode: "0644"
+  loop: "{{ nginx_vhosts }}"
+  notify: Przeładuj nginx
+
+- name: Włącz hosty wirtualne
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/{{ item.name }}.conf"
+    dest: "/etc/nginx/sites-enabled/{{ item.name }}.conf"
+    state: link
+    force: true
+  loop: "{{ nginx_vhosts }}"
+  notify: Przeładuj nginx
+
+- name: Uruchom Nginksa i włącz przy starcie systemu
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
