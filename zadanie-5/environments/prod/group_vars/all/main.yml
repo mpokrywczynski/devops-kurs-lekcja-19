@@ -1,0 +1,4 @@
+---
+srodowisko: prod
+db_uzytkownik: app_prod
+db_haslo: "{{ vault_db_haslo }}"
