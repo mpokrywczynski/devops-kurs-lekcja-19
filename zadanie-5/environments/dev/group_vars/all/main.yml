@@ -1,0 +1,4 @@
+---
+srodowisko: dev
+db_uzytkownik: app_dev
+db_haslo: "{{ vault_db_haslo }}"

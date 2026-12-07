@@ -1,0 +1,4 @@
+---
+srodowisko: stage
+db_uzytkownik: app_stage
+db_haslo: "{{ vault_db_haslo }}"

@@ -1,0 +1,8 @@
+---
+- name: Sprawdzenie sekretów środowiska
+  hosts: app
+  gather_facts: false
+  tasks:
+    - name: Pokaż środowisko bez ujawniania hasła
+      ansible.builtin.debug:
+        msg: "Środowisko {{ srodowisko }}, użytkownik bazy {{ db_uzytkownik }}, hasło ma {{ db_haslo | length }} znaków"
