@@ -1,0 +1,63 @@
+---
+- name: Sprawdź system operacyjny
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Ubuntu'
+      - ansible_facts['distribution_major_version'] | int >= 22
+    fail_msg: >-
+      Rola nginx działa tylko na Ubuntu 22.04 lub nowszym,
+      a ten serwer ma {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}.
+
+- name: Sprawdź nginx_vhosts
+  ansible.builtin.assert:
+    that:
+      - nginx_vhosts | type_debug == 'list'
+    fail_msg: >-
+      nginx_vhosts musi być listą (każdy host wirtualny zaczyna się od myślnika),
+      a jest: {{ nginx_vhosts }}.
+
+- name: Sprawdź każdy host wirtualny
+  ansible.builtin.assert:
+    that:
+      - item.name is defined
+      - item.port | int >= 1
+      - item.port | int <= 65535
+      - item.root is defined
+      - item.root.startswith('/')
+    fail_msg: >-
+      Błędny host wirtualny: {{ item }}.
+      Każdy musi mieć name, port (liczba 1-65535) i root (ścieżka zaczynająca się od /).
+  loop: "{{ nginx_vhosts }}"
+
+- name: Sprawdź nginx_server_tokens
+  ansible.builtin.assert:
+    that:
+      - nginx_server_tokens in ['on', 'off']
+    fail_msg: >-
+      nginx_server_tokens musi mieć wartość "on" albo "off" (w cudzysłowie),
+      a ma: {{ nginx_server_tokens }}.
+
+- name: Sprawdź nginx_client_max_body_size
+  ansible.builtin.assert:
+    that:
+      - nginx_client_max_body_size | string is match('^[0-9]+[km]?$')
+    fail_msg: >-
+      nginx_client_max_body_size musi być liczbą, opcjonalnie z literą k albo m
+      (np. 1m, 512k), a ma: {{ nginx_client_max_body_size }}.
+
+- name: Sprawdź nginx_keepalive_timeout
+  ansible.builtin.assert:
+    that:
+      - nginx_keepalive_timeout | int >= 1
+      - nginx_keepalive_timeout | int <= 300
+    fail_msg: >-
+      nginx_keepalive_timeout musi być liczbą sekund od 1 do 300,
+      a ma: {{ nginx_keepalive_timeout }}.
+
+- name: Sprawdź nginx_create_index
+  ansible.builtin.assert:
+    that:
+      - nginx_create_index is boolean
+    fail_msg: >-
+      nginx_create_index musi być true albo false (bez cudzysłowu),
+      a ma: {{ nginx_create_index }}.
