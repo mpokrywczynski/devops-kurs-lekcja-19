@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+server {
+    listen {{ item.port }};
+    server_name {{ item.name }};
+    root {{ item.root }};
+    index index.html;
+
+    server_tokens {{ nginx_server_tokens }};
+    client_max_body_size {{ nginx_client_max_body_size }};
+    keepalive_timeout {{ nginx_keepalive_timeout }};
+
+    access_log /var/log/nginx/{{ item.name }}.access.log;
+    error_log /var/log/nginx/{{ item.name }}.error.log;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

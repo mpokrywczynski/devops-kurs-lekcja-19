@@ -1,0 +1,11 @@
+---
+- name: Serwer WWW z roli nginx
+  hosts: web
+  become: true
+  roles:
+    - role: nginx
+      vars:
+        nginx_vhosts:
+          - name: demo.local
+            port: 8090
+            root: /var/www/demo.local
